@@ -2,7 +2,7 @@ from typing import List, TYPE_CHECKING
 
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 from app.db.schema import Base
-from sqlalchemy import String, Integer, DateTime, func, Uuid
+from sqlalchemy import String, Integer, DateTime, func, Uuid, Boolean
 from datetime import datetime
 import uuid
 
@@ -18,6 +18,10 @@ class PlayerORM(Base):
         Uuid, primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(200))
     rank: Mapped[int] = mapped_column(Integer(), default=0)
+    elo_rating: Mapped[int] = mapped_column(
+        Integer(), default=1200, nullable=True)
+    is_active: Mapped[bool] = mapped_column(
+        Boolean(), default=True, nullable=True)
     games_won: Mapped[int] = mapped_column(Integer(), default=0)
     games_lost: Mapped[int] = mapped_column(Integer(), default=0)
     sets_won: Mapped[int] = mapped_column(Integer(), default=0)
