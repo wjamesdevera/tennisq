@@ -1,6 +1,6 @@
 from app.db.schema import Base
 from sqlalchemy.orm import mapped_column, Mapped, relationship
-from sqlalchemy import Integer, DateTime, func, ForeignKey
+from sqlalchemy import Integer, DateTime, func, ForeignKey, Uuid
 from datetime import datetime
 from typing import List, TYPE_CHECKING
 
@@ -26,7 +26,7 @@ class MatchLogORM(Base):
     category_id: Mapped[int] = mapped_column(Integer, ForeignKey(
         "categories.id", ondelete="CASCADE"), nullable=False)
 
-    event_id: Mapped[int] = mapped_column(Integer, ForeignKey(
+    event_id: Mapped[int] = mapped_column(Uuid, ForeignKey(
         "events.id", ondelete="CASCADE"), nullable=False)
 
     team_a_id: Mapped[int] = mapped_column(Integer, ForeignKey(
