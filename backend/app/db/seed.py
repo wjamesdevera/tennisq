@@ -1,18 +1,28 @@
 import asyncio
 
 from app.models.event import EventORM
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.engine import async_session_maker, engine
 from app.db.schema import Base
 from app.models.category import CategoryORM
 from app.models.player import PlayerORM
-from app.schemas.player import Player
 from app.schemas.event import Event
 from datetime import date, datetime
 from faker import Faker
 
 fake = Faker()
+
+
+class Player(BaseModel):
+    name: str
+    matches_played: int
+    games_won: int
+    games_lost: int
+    sets_won: int
+    sets_lost: int
+
 
 CATEGORIES = [
     "mens_singles",
@@ -36,22 +46,22 @@ async def _create_category(session: AsyncSession, name: str):
 def _generate_player() -> Player:
     name = fake.name_nonbinary()
     matches_played = fake.random_int(1, 100)
-    games_won = fake.random_int(1, matches_played)
-    games_lost = matches_played - games_won
-    highest_possible_sets_won = matches_played * 6
-    sets_won = (games_won * 6) + fake.random_int(0,
-                                                 (highest_possible_sets_won - (games_won * 6)))
-    sets_lost = highest_possible_sets_won - (games_won * 6)
+    matches_won = fake.random_int(0, matches_played)
+    matches_lost = matches_played - matches_won
+    sets_won = fake.random_int(0, matches_played * 3)
+    sets_lost = fake.random_int(0, matches_played * 3)
 
     return Player(
         id=None,
         rank=0,
         name=name,
         matches_played=matches_played,
-        games_won=games_won,
-        games_lost=games_lost,
+        games_won=matches_won,
+        games_lost=matches_lost,
         sets_won=sets_won,
-        sets_lost=sets_lost
+        sets_lost=sets_lost,
+        is_active=True,
+        elo_rating=1200
     )
 
 
@@ -107,21 +117,6 @@ async def _seed_events(session: AsyncSession) -> None:
 
     print(
         f"Successfully added {total_players_created} players across {EVENT_COUNT} events.")
-
-
-async def _seed_players(session: AsyncSession):
-    print("Seeding Players...")
-
-    for i in range(1000):
-        player = _generate_player()
-        player.rank = i + 1
-        print(f"Adding: {player.name}")
-        player_obj = PlayerORM(
-            **player.model_dump(exclude={"id", "created_at", "updated_at"}))
-        session.add(player_obj)
-        await session.flush()
-        await session.refresh(player_obj)
-    print(f"Successfully added {1000} players.")
 
 
 async def _seed_categories(session: AsyncSession):
