@@ -25,11 +25,7 @@ class EventService:
             stmt = stmt.options(selectinload(EventORM.players))
 
         result = await self.session.execute(stmt)
-        return result.scalar_one_or_none()
 
-    async def get_event(self, event_id: uuid.UUID) -> EventORM:
-        stmt = select(EventORM).where(EventORM.id == event_id)
-        result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
     async def get_event_player(self, event_id: uuid.UUID, limit: int = 20, offset: int = 0) -> dict:

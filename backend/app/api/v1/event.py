@@ -14,7 +14,7 @@ router = APIRouter()
 @router.get('/{event_id}', status_code=status.HTTP_200_OK)
 async def get_event(event_id: uuid.UUID, session: AsyncSessionDep):
     event_service = EventService(session)
-    event = await event_service.get_event(event_id)
+    event = await event_service.find_event(event_id)
     if not event:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
