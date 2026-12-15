@@ -1,6 +1,7 @@
 import asyncio
 
 from app.models.event import EventORM
+from app.schemas.player import PlayerSex
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,8 +61,9 @@ def _generate_player() -> Player:
         games_lost=matches_lost,
         sets_won=sets_won,
         sets_lost=sets_lost,
-        is_active=True,
-        elo_rating=1200
+        is_active=fake.boolean(chance_of_getting_true=80),
+        elo_rating=1200,
+        sex=fake.random_choices([PlayerSex.MALE, PlayerSex.FEMALE])
     )
 
 

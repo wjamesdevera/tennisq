@@ -1,5 +1,6 @@
 from __future__ import annotations
 from datetime import datetime
+from enum import StrEnum
 from uuid import UUID
 from pydantic.alias_generators import to_camel
 from pydantic import field_serializer, field_validator, Field
@@ -16,6 +17,11 @@ SQL_INJECTION_PATTERN = re.compile(
     r"\s+\w",
     re.IGNORECASE,
 )
+
+
+class PlayerSex(StrEnum):
+    MALE = "m"
+    FEMALE = "f"
 
 
 class Player(BaseModel):
