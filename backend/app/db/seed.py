@@ -23,6 +23,9 @@ class Player(BaseModel):
     games_lost: int
     sets_won: int
     sets_lost: int
+    elo_rating: int
+    is_active: bool
+    sex: str
 
 
 CATEGORIES = [
@@ -62,8 +65,8 @@ def _generate_player() -> Player:
         sets_won=sets_won,
         sets_lost=sets_lost,
         is_active=fake.boolean(chance_of_getting_true=80),
-        elo_rating=1200,
-        sex=fake.random_choices([PlayerSex.MALE, PlayerSex.FEMALE])
+        elo_rating=fake.random_int(min=500, max=4000),
+        sex=fake.random_element([PlayerSex.MALE, PlayerSex.FEMALE])
     )
 
 
