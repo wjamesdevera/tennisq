@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.engine import async_session_maker, engine
 from app.db.schema import Base
-from app.models.category import CategoryORM
 from app.models.player import PlayerORM
 from app.schemas.event import Event
 from datetime import date, datetime
@@ -28,23 +27,7 @@ class Player(BaseModel):
     sex: str
 
 
-CATEGORIES = [
-    "mens_singles",
-    "mens_doubles",
-    "womens_singles",
-    "womens_doubles",
-    "mixed_doubles",
-]
-
 EVENT_COUNT = 50
-
-
-async def _create_category(session: AsyncSession, name: str):
-    category_obj = CategoryORM(name=name)
-    print(f"Creating: {name}")
-    session.add(category_obj)
-    await session.flush()
-    await session.refresh(category_obj)
 
 
 def _generate_player() -> Player:
@@ -124,13 +107,6 @@ async def _seed_events(session: AsyncSession) -> None:
         f"Successfully added {total_players_created} players across {EVENT_COUNT} events.")
 
 
-async def _seed_categories(session: AsyncSession):
-    print("Seeding Categories...")
-    for category in CATEGORIES:
-        await _create_category(session=session, name=category)
-    print(f'Successfully added {len(CATEGORIES)} categories.')
-
-
 async def reset_schema(engine):
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.drop_all)
@@ -139,7 +115,6 @@ async def reset_schema(engine):
 
 async def run_seed(session):
     """Seed data using an existing session. Awaitable directly from async code."""
-    await _seed_categories(session)
     await _seed_events(session)
     await session.commit()
 

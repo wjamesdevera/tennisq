@@ -1,3 +1,8 @@
+from typing import Any
+
+from fastapi import HTTPException
+
+
 class DomainError(Exception):
     """Base class for all expected business errors."""
     code = "DOMAIN_ERROR"
@@ -27,3 +32,11 @@ class PermissionDeniedError(DomainError):
 class BusinessRuleError(DomainError):
     code = "BUSINESS_RULE_VIOLATION"
     default_message = "This action isn't allowed."
+
+
+def api_error(status_code: int, message: str, code: str, **extra: Any) -> HTTPException:
+    """Build an HTTPException with the project's standard error body."""
+    return HTTPException(
+        status_code=status_code,
+        detail={"status": "error", "message": message, "code": code, **extra},
+    )

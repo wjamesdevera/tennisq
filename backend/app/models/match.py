@@ -1,19 +1,21 @@
 from app.db.schema import Base
+from app.schemas.match_log import MatchCategory
 from sqlalchemy.orm import mapped_column, Mapped, relationship
-from sqlalchemy import Integer, DateTime, func, ForeignKey, Uuid
+from sqlalchemy import Integer, DateTime, String, func, ForeignKey, Uuid, text
 from datetime import datetime
 from typing import List, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from app.models.team import TeamORM
     from app.models.event import EventORM
-    from app.models.category import CategoryORM
 
 
 class MatchLogORM(Base):
     __tablename__ = "match_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    category: Mapped[str] = mapped_column(
+        String(25), default=MatchCategory.ANY, nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -23,8 +25,6 @@ class MatchLogORM(Base):
     )
 
     # Foreign Key
-    category_id: Mapped[int] = mapped_column(Integer, ForeignKey(
-        "categories.id", ondelete="CASCADE"), nullable=False)
 
     event_id: Mapped[int] = mapped_column(Uuid, ForeignKey(
         "events.id", ondelete="CASCADE"), nullable=False)
@@ -39,9 +39,6 @@ class MatchLogORM(Base):
     sets: Mapped[List["SetORM"]] = relationship(
         "SetORM", back_populates="match_log", cascade="all,delete-orphan"
     )
-
-    category: Mapped['CategoryORM'] = relationship(
-        "CategoryORM", back_populates="match_logs")
 
     event: Mapped['EventORM'] = relationship(
         "EventORM", back_populates="match_logs")
