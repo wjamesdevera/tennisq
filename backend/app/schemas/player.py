@@ -1,13 +1,12 @@
 from __future__ import annotations
+
+import re
+import uuid
 from datetime import datetime
 from enum import StrEnum
-from uuid import UUID
-from pydantic.alias_generators import to_camel
-from pydantic import field_serializer, field_validator, Field
-import uuid
-import re
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+from pydantic.alias_generators import to_camel
 
 SQL_INJECTION_PATTERN = re.compile(
     # statement separators, comments
@@ -25,11 +24,7 @@ class PlayerSex(StrEnum):
 
 
 class Player(BaseModel):
-    model_config = ConfigDict(
-        from_attributes=True,
-        alias_generator=to_camel,
-        populate_by_name=True
-    )
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
 
 class CreatePlayer(Player):

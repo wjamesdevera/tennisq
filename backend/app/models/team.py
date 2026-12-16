@@ -1,8 +1,10 @@
-from app.db.schema import Base
-from sqlalchemy.orm import mapped_column, Mapped, relationship
-from sqlalchemy import String, Integer, DateTime, func, Table, Column, ForeignKey
 from datetime import datetime
-from typing import List, TYPE_CHECKING
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Table, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.schema import Base
 from app.models.player import PlayerORM
 
 if TYPE_CHECKING:
@@ -21,25 +23,22 @@ class TeamORM(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
     # Relationship
-    players: Mapped[List["PlayerORM"]] = relationship(
-        secondary=team_player_table, back_populates="teams")
-
-    matches_as_team_a: Mapped[List["MatchLogORM"]] = relationship(
-        "MatchLogORM", foreign_keys="MatchLogORM.team_a_id",
-        back_populates="team_a"
+    players: Mapped[list["PlayerORM"]] = relationship(
+        secondary=team_player_table, back_populates="teams"
     )
 
-    matches_as_team_b: Mapped[List["MatchLogORM"]] = relationship(
-        "MatchLogORM", foreign_keys="MatchLogORM.team_b_id",
-        back_populates="team_b"
+    matches_as_team_a: Mapped[list["MatchLogORM"]] = relationship(
+        "MatchLogORM", foreign_keys="MatchLogORM.team_a_id", back_populates="team_a"
+    )
+
+    matches_as_team_b: Mapped[list["MatchLogORM"]] = relationship(
+        "MatchLogORM", foreign_keys="MatchLogORM.team_b_id", back_populates="team_b"
     )
 
     def __repr__(self):

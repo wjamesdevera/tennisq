@@ -1,77 +1,73 @@
-from datetime import date
+from collections.abc import Iterator
 
-import pytest_asyncio
+import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    create_async_engine,
-    async_sessionmaker,
-)
+from sqlalchemy import Engine, create_engine
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.engine import get_async_session
-from app.main import app
-from app.core.config import config
-from app.db.seed import reset_schema
-from app.models.event import EventORM
-from app.models.player import PlayerORM
+from app.api.dependencies import get_db
+from app.core.config import get_settings
+from app.domain.events.models import Event
+from app.domain.players.models import Player
+from app.infrastructure.database.base import Base
+from app.main import create_app
+
+app = create_app()
 
 
-@pytest_asyncio.fixture(name="session")
-async def session_fixture():
-    engine = create_async_engine(
-        config.test_db_url,
-        echo=config.debug,
-        pool_size=5,
-        max_overflow=10,
-        pool_timeout=30,
-        pool_recycle=1800,
+@pytest.fixture(scope="session")
+def engine() -> Iterator[Engine]:
+    settings = get_settings()
+    engine = create_engine(
+        str(settings.db_test_url),
+        echo=settings.debug,
+        pool_pre_ping=True,
+        hide_parameters=True,
+        connect_args={"connect_timeout": 5},
     )
+    yield engine
+    engine.dispose()
 
-    async_session_maker = async_sessionmaker(
-        engine,
-        class_=AsyncSession,
+
+@pytest.fixture(name="session")
+def session_fixture(engine: Engine) -> Iterator[Session]:
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    test_session_factory = sessionmaker(
+        bind=engine,
+        autoflush=False,
         expire_on_commit=False,
     )
 
-    await reset_schema(engine)
+    with test_session_factory() as session:
+        yield session
 
-    async with async_session_maker() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
-        finally:
-            await session.close()
-
-    await engine.dispose()
+    Base.metadata.drop_all(engine)
 
 
-@pytest_asyncio.fixture(name="client")
-async def client_fixture(session: AsyncSession):
+@pytest.fixture(name="client")
+def client_fixture(session: Session) -> Iterator[TestClient]:
+    previous_override = app.dependency_overrides.get(get_db)
+
     def get_session_override():
-        return session
+        yield session
 
-    app.dependency_overrides[get_async_session] = get_session_override
+    app.dependency_overrides[get_db] = get_session_override
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        if previous_override is None:
+            app.dependency_overrides.pop(get_db, None)
+        else:
+            app.dependency_overrides[get_db] = previous_override
 
-    client = TestClient(app)
-    yield client
-    app.dependency_overrides.clear()
 
-
-@pytest_asyncio.fixture(name="event")
-async def event_fixture(session: AsyncSession) -> EventORM:
-    event = EventORM(
-        name="Test Event",
-        description="Event used to test retrieving an event",
-        date=date(2026, 9, 26),
-        max_players=30,
-    )
-    for i in range(40):
-        player = PlayerORM(name=f"Test Player {i}")
-        event.players.append(player)
+@pytest.fixture(name="event")
+def event_fixture(session: Session) -> Event:
+    event = Event(name="Test Event")
+    event.players.extend(Player(name=f"Test Player {i}") for i in range(40))
     session.add(event)
-    await session.flush()
-    await session.refresh(event)
+    session.commit()
+    session.refresh(event)
     return event

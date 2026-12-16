@@ -1,7 +1,5 @@
 import asyncio
 
-from uuid import UUID
-
 from app.db.engine import async_session_maker
 from app.repository import insert_sets
 from app.schemas.match_log import MatchSetIn
@@ -17,5 +15,6 @@ async def main():
         print(sets)
 
         await session.commit()  # the function only flushes, so commit to persist
+
 
 asyncio.run(main())

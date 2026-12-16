@@ -1,14 +1,11 @@
+import math
+
 from app.schemas.match_log import MatchCategory
 from app.schemas.player import PlayerSex
-import math
 
 
 def compute_tennis_elo(
-    r_a: float,
-    r_b: float,
-    games_a: int,
-    games_b: int,
-    k_base: float = 32.0
+    r_a: float, r_b: float, games_a: int, games_b: int, k_base: float = 32.0
 ) -> tuple[float, float]:
     # Step 1: Calculate expected win probability (standard Elo)
     e_a = 1 / (1 + 10 ** ((r_b - r_a) / 400))
@@ -84,8 +81,7 @@ def compute_doubles_elo(
 
 category_sex_match_up = {
     PlayerSex.MALE: [MatchCategory.MENS_DOUBLES, MatchCategory.MENS_SINGLES],
-    PlayerSex.FEMALE: [MatchCategory.WOMENS_DOUBLES,
-                       MatchCategory.WOMENS_SINGLES]
+    PlayerSex.FEMALE: [MatchCategory.WOMENS_DOUBLES, MatchCategory.WOMENS_SINGLES],
 }
 
 

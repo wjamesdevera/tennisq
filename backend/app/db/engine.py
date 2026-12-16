@@ -1,10 +1,8 @@
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    create_async_engine,
-    async_sessionmaker
-)
+from collections.abc import AsyncGenerator
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
 from app.core.config import config
-from typing import AsyncGenerator
 
 engine = create_async_engine(
     config.db_url,
@@ -22,7 +20,7 @@ async_session_maker = async_sessionmaker(
 )
 
 
-async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
+async def get_async_session() -> AsyncGenerator[AsyncSession]:
     """
     Dependency that provides an async database session.
     Automatically handles commit/rollback and session cleanup.

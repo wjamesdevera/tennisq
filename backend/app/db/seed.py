@@ -1,16 +1,16 @@
 import asyncio
+from datetime import date
 
-from app.models.event import EventORM
-from app.schemas.player import PlayerSex
+from faker import Faker
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.engine import async_session_maker, engine
 from app.db.schema import Base
+from app.models.event import EventORM
 from app.models.player import PlayerORM
 from app.schemas.event import Event
-from datetime import date, datetime
-from faker import Faker
+from app.schemas.player import PlayerSex
 
 fake = Faker()
 
@@ -49,7 +49,7 @@ def _generate_player() -> Player:
         sets_lost=sets_lost,
         is_active=fake.boolean(chance_of_getting_true=80),
         elo_rating=fake.random_int(min=500, max=4000),
-        sex=fake.random_element([PlayerSex.MALE, PlayerSex.FEMALE])
+        sex=fake.random_element([PlayerSex.MALE, PlayerSex.FEMALE]),
     )
 
 
@@ -58,16 +58,11 @@ def get_random_past_date(years_back: int = 3) -> date:
 
 
 def _generate_event() -> Event:
-    name: str = f'{fake.company()} {fake.catch_phrase()}'
-    description: str = f'{fake.text(150)}'
+    name: str = f"{fake.company()} {fake.catch_phrase()}"
+    description: str = f"{fake.text(150)}"
     event_date: date = get_random_past_date()
     return Event(
-        id=None,
-        name=name,
-        description=description,
-        max_players=50,
-        date=event_date,
-        match_logs=[]
+        id=None, name=name, description=description, max_players=50, date=event_date, match_logs=[]
     )
 
 
@@ -84,11 +79,7 @@ async def _seed_events(session: AsyncSession) -> None:
         number_of_players = fake.random_int(2, max_for_event)
 
         players = [
-            PlayerORM(
-                **_generate_player().model_dump(
-                    exclude={"id", "created_at", "updated_at"}
-                )
-            )
+            PlayerORM(**_generate_player().model_dump(exclude={"id", "created_at", "updated_at"}))
             for _ in range(number_of_players)
         ]
 
@@ -100,11 +91,10 @@ async def _seed_events(session: AsyncSession) -> None:
         total_players_created += number_of_players
         print(f"Added {event_obj.name} with {number_of_players} players")
 
-    await session.flush()   # one flush for everything
+    await session.flush()  # one flush for everything
     await session.commit()  # drop this if the caller manages the transaction
 
-    print(
-        f"Successfully added {total_players_created} players across {EVENT_COUNT} events.")
+    print(f"Successfully added {total_players_created} players across {EVENT_COUNT} events.")
 
 
 async def reset_schema(engine):
@@ -121,6 +111,7 @@ async def run_seed(session):
 
 def run_seed_cli():
     """Sync entrypoint for CLI/script usage — builds its own engine/session."""
+
     async def _main():
         await reset_schema(engine)
         async with async_session_maker() as session:

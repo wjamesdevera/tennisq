@@ -1,8 +1,7 @@
-
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
-from typing import List, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .player import Player
@@ -13,6 +12,6 @@ class Team(BaseModel):
 
     id: int
     name: str
-    players: List["Player"] = Field(default_factory=list)
+    players: list["Player"] = Field(default_factory=list)
     created_at: datetime | None = None
     updated_at: datetime | None = None

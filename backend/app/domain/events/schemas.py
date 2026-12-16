@@ -1,0 +1,21 @@
+from datetime import datetime
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict
+from pydantic.alias_generators import to_camel
+
+
+class EventBase(BaseModel):
+    model_config = ConfigDict(from_attributes=True,
+                              populate_by_name=True, alias_generator=to_camel)
+
+
+class EventCreate(EventBase):
+    name: str
+
+
+class EventPublic(EventBase):
+    id: UUID
+    name: str
+    created_at: datetime
+    updated_at: datetime

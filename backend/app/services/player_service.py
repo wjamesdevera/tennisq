@@ -1,11 +1,11 @@
 import uuid
 
-from app.models.player import PlayerORM
-from app.schemas.player import CreatePlayer, ReadPlayer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from app.core.errors import AlreadyExistsError
+
+from app.models.player import PlayerORM
+from app.schemas.player import CreatePlayer
 from app.utils import normalize_full_name
 
 
@@ -27,8 +27,7 @@ class PlayerService:
         return result.scalar_one_or_none()
 
     async def create_player(self, create_player: CreatePlayer) -> PlayerORM:
-        player_name = normalize_full_name(
-            create_player.first_name, create_player.last_name)
+        player_name = normalize_full_name(create_player.first_name, create_player.last_name)
 
         new_player = PlayerORM(
             name=player_name,

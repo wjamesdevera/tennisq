@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
+from typing import TYPE_CHECKING
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
-from typing import List, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .event import Event
@@ -33,7 +33,7 @@ class MatchLog(BaseModel):
     team_a: Team | None = None
     team_b: Team | None = None
     event: Event | None = None
-    sets: List["Set"] = Field(default_factory=list)
+    sets: list[Set] = Field(default_factory=list)
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
@@ -52,11 +52,7 @@ class Set(BaseModel):
 
 
 class MatchSetIn(BaseModel):
-    model_config = ConfigDict(
-        from_attributes=True,
-        alias_generator=to_camel,
-        populate_by_name=True
-    )
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
     set_number: int = Field(gt=0)
     team_a_score: int = Field(gt=0)
@@ -64,12 +60,8 @@ class MatchSetIn(BaseModel):
 
 
 class MatchLogIn(BaseModel):
-    model_config = ConfigDict(
-        from_attributes=True,
-        alias_generator=to_camel,
-        populate_by_name=True
-    )
+    model_config = ConfigDict(from_attributes=True, alias_generator=to_camel, populate_by_name=True)
 
-    team_a: List[UUID]
-    team_b: List[UUID]
-    sets: List[MatchSetIn]
+    team_a: list[UUID]
+    team_b: list[UUID]
+    sets: list[MatchSetIn]

@@ -1,19 +1,20 @@
+from collections.abc import Sequence
 
+from sqlalchemy import Uuid, select
+from sqlalchemy.orm import selectinload
 
 from app.core.dependencies import AsyncSessionDep
-
+from app.models.event import EventORM
 from app.models.match import MatchLogORM, SetORM
 from app.models.player import PlayerORM
-from app.models.event import EventORM
 from app.models.team import TeamORM
 from app.schemas.match_log import MatchCategory, MatchSetIn
 from app.schemas.player import PlayerSex
-from sqlalchemy import Uuid, select
-from sqlalchemy.orm import selectinload
-from typing import Sequence
 
 
-async def get_ready_players(session: AsyncSessionDep, event_id: Uuid, limit: int = 2, sex: PlayerSex = None) -> Sequence[PlayerORM]:
+async def get_ready_players(
+    session: AsyncSessionDep, event_id: Uuid, limit: int = 2, sex: PlayerSex = None
+) -> Sequence[PlayerORM]:
     stmt = (
         select(PlayerORM)
         .where(
@@ -54,7 +55,11 @@ async def record_match_log(session: AsyncSessionDep, event_id: Uuid):
     raise NotImplementedError
 
 
-async def record_team(session: AsyncSessionDep, *, player_ids: list[Uuid],) -> int:
+async def record_team(
+    session: AsyncSessionDep,
+    *,
+    player_ids: list[Uuid],
+) -> int:
     players = await _get_players(session, player_ids=player_ids)
 
     team = TeamORM(players=players)
@@ -63,26 +68,33 @@ async def record_team(session: AsyncSessionDep, *, player_ids: list[Uuid],) -> i
     return team.id
 
 
-async def insert_match(session: AsyncSessionDep, *, event_id: Uuid, category: MatchCategory, team_a_id: int, team_b_id: int) -> MatchLogORM:
+async def insert_match(
+    session: AsyncSessionDep,
+    *,
+    event_id: Uuid,
+    category: MatchCategory,
+    team_a_id: int,
+    team_b_id: int,
+) -> MatchLogORM:
     new_match = MatchLogORM(
-        event_id=event_id,
-        category=category,
-        team_a_id=team_a_id,
-        team_b_id=team_b_id
+        event_id=event_id, category=category, team_a_id=team_a_id, team_b_id=team_b_id
     )
     session.add(new_match)
     await session.flush()
     return new_match
 
 
-async def insert_sets(session: AsyncSessionDep, match_id: int, sets: list[MatchSetIn]) -> list[SetORM]:
+async def insert_sets(
+    session: AsyncSessionDep, match_id: int, sets: list[MatchSetIn]
+) -> list[SetORM]:
     new_sets = [
         SetORM(
             match_id=match_id,
             set_number=m_set.set_number,
             team_a_score=m_set.team_a_score,
-            team_b_score=m_set.team_b_score
-        ) for m_set in sets
+            team_b_score=m_set.team_b_score,
+        )
+        for m_set in sets
     ]
 
     session.add_all(new_sets)

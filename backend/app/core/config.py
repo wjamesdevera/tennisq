@@ -1,33 +1,21 @@
-from dotenv import load_dotenv
-from pydantic_settings import BaseSettings
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, PostgresDsn
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-load_dotenv()
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
-
-class Config(BaseSettings):
     app_name: str = "TennisQServer"
+    app_env: Literal["local", "test", "production"]
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     debug: bool = False
-    db_host: str = ""
-    db_port: str = ""
-    db_name: str = ""
-    db_user: str = ""
-    db_pass: str = ""
-
-    db_test_name: str = ""
-    db_test_host: str = ""
-    db_test_port: str = ""
-    db_test_name: str = ""
-    db_test_user: str = ""
-    db_test_pass: str = ""
-
-    @property
-    def db_url(self):
-        return f"postgresql+psycopg://{self.db_user}:{self.db_pass}@{self.db_host}:{self.db_port}/{self.db_name}"
-
-    @property
-    def test_db_url(self):
-        return f"postgresql+psycopg://{self.db_test_user}:{self.db_test_pass}@{self.db_test_host}:{self.db_test_port}/{self.db_test_name}"
+    db_url: PostgresDsn = Field(repr=False)
+    db_test_url: PostgresDsn = Field(repr=False)
 
 
-config = Config()
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
