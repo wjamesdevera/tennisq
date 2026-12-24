@@ -17,6 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.infrastructure.database.base import Base
 
 if TYPE_CHECKING:
+    from app.domain.match.models import Match
     from app.domain.players.models import Player
 
 event_player = Table(
@@ -39,11 +40,7 @@ class Event(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
-    # Relationship
-    # match_logs: Mapped[list["MatchLogORM"]] = relationship(
-    #     "MatchLogORM",
-    #     back_populates="event",
-    # )
+    matches: Mapped[list["Match"]] = relationship(back_populates="event")
 
     players: Mapped[list["Player"]] = relationship(
         secondary=event_player,

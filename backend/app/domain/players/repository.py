@@ -1,4 +1,3 @@
-
 from app.api.dependencies import SessionDep
 from app.domain.players.models import Player
 
