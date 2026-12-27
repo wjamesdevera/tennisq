@@ -31,8 +31,10 @@ const CreatePlayerForm = ({ id }: Props) => {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(CreatePlayerFormSchema) });
 
-  const onSubmit = (data: CreatePlayer) => {
-    addPlayerToEvent(id, data)
+  const onSubmit = (data: { firstName: string; lastName: string }) => {
+    addPlayerToEvent(id, {
+      name: `${data.firstName} ${data.lastName}`.trim(),
+    })
       .then((response) => {
         reset();
         router.push(`/events/${id}`);

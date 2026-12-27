@@ -1,4 +1,4 @@
-interface Player {
+export interface Player {
   id: number;
   name: string;
   rank: number;
@@ -11,7 +11,7 @@ interface Player {
   updatedAt: string;
 }
 
-interface GetPlayersResponse {
+export interface GetPlayersResponse {
   status: string;
   data: {
     total: number;
@@ -21,7 +21,7 @@ interface GetPlayersResponse {
   };
 }
 
-interface PlayerTableRow {
+export interface PlayerTableRow {
   id: number;
   name: string;
   rank: number;
@@ -32,7 +32,6 @@ interface PlayerTableRow {
   matchesPlayed: number;
 }
 
-interface CreatePlayer {
-  firstName: string;
-  lastName: string;
+export interface CreatePlayer {
+  name: string;
 }
