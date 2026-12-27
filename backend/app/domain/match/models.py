@@ -38,7 +38,8 @@ class Match(Base):
     event_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("events.id"))
     event: Mapped["Event"] = relationship(back_populates="matches")
 
-    sets: Mapped[list["Set"]] = relationship(back_populates="match")
+    sets: Mapped[list["Set"]] = relationship(back_populates="match", cascade="all, delete-orphan")
+    teams: Mapped[list["Team"]] = relationship(back_populates="match", cascade="all, delete-orphan")
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
@@ -68,8 +69,13 @@ class Team(Base):
     __tablename__ = "teams"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
+
     team_side: Mapped[int] = mapped_column(Integer())
 
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    # relationship
     players: Mapped[list["Player"]] = relationship(secondary=team_player)
 
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    match_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("matches.id", ondelete="CASCADE"))
+    match: Mapped["Match"] = relationship(back_populates="teams")
