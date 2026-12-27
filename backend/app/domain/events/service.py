@@ -4,9 +4,28 @@ from app.api.dependencies import SessionDep
 from app.core.errors import ResourceNotFoundError
 from app.domain.players.models import Player
 from app.domain.players.schemas import PlayerPublic, PlayerPublicList
+from app.domain.events.schemas import EventCreate
+from app.domain.events.models import Event
 
-from .repository import get_event as r_get_event
+
+from .repository import EventRepository, get_event as r_get_event
 from .repository import get_event_players as r_get_event_players
+
+
+class EventService():
+
+    def __init__(self, session: SessionDep):
+        self.session = session
+        self.repo = EventRepository(session)
+
+    def create(self, data=EventCreate) -> Event:
+        event = Event(**data.model_dump())
+
+        self.repo.add(event)
+        self.session.commit()
+        self.session.refresh(event)
+
+        return event
 
 
 def get_event(db: SessionDep, *, event_id: UUID):
@@ -34,3 +53,4 @@ def add_player_to_event(db: SessionDep, *, event_id: UUID, player: Player):
     db.commit()
     db.refresh(event)
     return event
+

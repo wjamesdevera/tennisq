@@ -11,6 +11,8 @@ class EventBase(BaseModel):
 
 class EventCreate(EventBase):
     name: str
+    description: str
+    date: datetime
 
 
 class EventPublic(EventBase):

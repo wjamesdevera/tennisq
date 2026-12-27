@@ -1,24 +1,29 @@
+from typing import Annotated
 import uuid
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from app.api.dependencies import SessionDep
-from app.domain.events.repository import insert_event
 from app.domain.events.schemas import EventCreate, EventPublic
 from app.domain.players.repository import create_player
 from app.domain.players.schemas import PlayerCreate
 
-from .service import add_player_to_event
+from .service import add_player_to_event, EventService
 from .service import get_event as s_get_event
 from .service import get_event_players as s_get_event_players
 
 router = APIRouter()
 
+def get_service(session: SessionDep) -> EventService:
+    return EventService(session)
 
-@router.post("", status_code=status.HTTP_201_CREATED)
-def create_event(db: SessionDep, event_in: EventCreate):
-    event = insert_event(db, name=event_in.name)
-    return EventPublic.model_validate(event)
+
+Service = Annotated[EventService, Depends(get_service)]
+
+
+@router.post("", response_model=EventPublic, status_code=status.HTTP_201_CREATED)
+def create_event(data: EventCreate, service: Service):
+    return service.create(data)
 
 
 @router.get("/{event_id}")

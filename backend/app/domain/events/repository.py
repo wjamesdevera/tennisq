@@ -1,18 +1,20 @@
 import uuid
 
-from sqlalchemy import Sequence, func, select
+from sqlalchemy import Sequence, func, select, insert
 
 from app.api.dependencies import SessionDep
 from app.domain.events.models import Event, event_player
+from app.domain.events.schemas import EventCreate
 from app.domain.players.models import Player
+from datetime import datetime
 
 
-def insert_event(db: SessionDep, *, name: str) -> Event | None:
-    db_event = Event(name=name)
-    db.add(db_event)
-    db.commit()
-    db.refresh(db_event)
-    return db_event
+class EventRepository():
+    def __init__(self, session: SessionDep):
+        self.session = session
+
+    def add(self, event: Event) -> None:
+        self.session.add(event)
 
 
 def get_event(db: SessionDep, *, event_id: uuid.UUID) -> Event | None:
