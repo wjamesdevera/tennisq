@@ -5,7 +5,6 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.infrastructure.database.base import Base
-from app.infrastructure.database import models
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

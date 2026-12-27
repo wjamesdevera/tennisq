@@ -1,8 +1,9 @@
 import asyncio
 
 from app.db.engine import async_session_maker
-from app.repository import insert_sets
 from app.schemas.match_log import MatchSetIn
+
+from app.repository import insert_sets
 
 
 async def main():

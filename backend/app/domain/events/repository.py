@@ -43,4 +43,3 @@ def get_event_player(db: SessionDep, *, event_id: uuid.UUID, player_id: uuid.UUI
         .where(Player.id == player_id and event_player.c.event_id == event_id)
     )
     return db.scalars(stmt).first()
-

@@ -5,17 +5,16 @@ Revises: a5a3b8b859be
 Create Date: 2026-12-22 21:33:58.550050
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = '3f6435dff823'
-down_revision: Union[str, Sequence[str], None] = 'a5a3b8b859be'
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = 'a5a3b8b859be'
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -24,15 +23,18 @@ def upgrade() -> None:
     op.create_table('teams',
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('team_side', sa.Integer(), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), 
+              server_default=sa.text('now()'), nullable=False),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_teams'))
     )
     op.create_table('matches',
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('status', sa.String(length=50), server_default='in_progress', nullable=False),
     sa.Column('event_id', sa.Uuid(), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), 
+              server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), 
+              server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['event_id'], ['events.id'], ),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_matches'))
     )
@@ -50,8 +52,10 @@ def upgrade() -> None:
     sa.Column('set_number', sa.Integer(), nullable=False),
     sa.Column('team_1_score', sa.Integer(), nullable=False),
     sa.Column('team_2_score', sa.Integer(), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), 
+              server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), 
+              server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['match_id'], ['matches.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_sets'))
     )
