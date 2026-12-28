@@ -65,7 +65,7 @@ def client_fixture(session: Session) -> Iterator[TestClient]:
 
 @pytest.fixture(name="event")
 def event_fixture(session: Session) -> Event:
-    event = Event(name="Test Event")
+    event = Event(name="Test Event", description="Event for tests")
     event.players.extend(Player(name=f"Test Player {i}") for i in range(40))
     session.add(event)
     session.commit()
