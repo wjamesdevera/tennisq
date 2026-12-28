@@ -10,9 +10,9 @@ export default async function AddPlayerPage({ params }: Props) {
   const { id } = await params;
 
   const event = await getEvent(id).catch(() => null);
-  if (!event?.data) notFound();
+  if (!event) notFound();
 
-  const { name, date } = event.data;
+  const { name, date } = event;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-between p-24">

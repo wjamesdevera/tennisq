@@ -7,14 +7,10 @@ import { addPlayerToEvent } from "@/app/lib/api";
 import { useRouter } from "next/navigation";
 
 const CreatePlayerFormSchema = z.object({
-  firstName: z
+  name: z
     .string()
-    .min(1, { message: "First name is required" })
-    .max(50, { message: "First name must be less than 50 characters" }),
-  lastName: z
-    .string()
-    .min(1, { message: "Last name is required" })
-    .max(50, { message: "Last name must be less than 50 characters" }),
+    .min(1, { message: "Name is required" })
+    .max(50, { message: "Name must be less than 50 characters" }),
 });
 
 type Props = {
@@ -31,11 +27,11 @@ const CreatePlayerForm = ({ id }: Props) => {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(CreatePlayerFormSchema) });
 
-  const onSubmit = (data: { firstName: string; lastName: string }) => {
+  const onSubmit = (data: { name: string }) => {
     addPlayerToEvent(id, {
-      name: `${data.firstName} ${data.lastName}`.trim(),
+      name: data.name.trim(),
     })
-      .then((response) => {
+      .then(() => {
         reset();
         router.push(`/events/${id}`);
         router.refresh();
@@ -73,37 +69,15 @@ const CreatePlayerForm = ({ id }: Props) => {
         <input
           id="firstName"
           autoComplete="given-name"
-          {...register("firstName")}
-          aria-invalid={!!errors.firstName}
-          aria-describedby={errors.firstName ? "firstName-error" : undefined}
+          {...register("name")}
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "name-error" : undefined}
           className="rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
           placeholder="e.g. Alex"
         />
-        {errors.firstName && (
-          <p id="firstName-error" role="alert" className="text-sm text-red-600">
-            {errors.firstName.message}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor="lastName"
-          className="text-sm font-medium text-slate-700"
-        >
-          Last name
-        </label>
-        <input
-          id="lastName"
-          autoComplete="family-name"
-          {...register("lastName")}
-          aria-invalid={!!errors.lastName}
-          aria-describedby={errors.lastName ? "lastName-error" : undefined}
-          className="rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
-          placeholder="e.g. Rivera"
-        />
-        {errors.lastName && (
-          <p id="lastName-error" role="alert" className="text-sm text-red-600">
-            {errors.lastName.message}
+        {errors.name && (
+          <p id="name-error" role="alert" className="text-sm text-red-600">
+            {errors.name.message}
           </p>
         )}
       </div>
