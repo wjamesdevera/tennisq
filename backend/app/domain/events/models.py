@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Column,
+    Date,
     DateTime,
     ForeignKey,
     Index,
     String,
     Table,
     Uuid,
-    Date,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship

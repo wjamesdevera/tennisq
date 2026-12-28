@@ -1,14 +1,7 @@
-import type {
-  CreateEvent,
-  Event,
-} from "@/app/schemas/event";
-import type {
-  CreatePlayer,
-  GetPlayersResponse,
-  Player,
-} from "@/app/schemas/player";
+import type { CreateEvent, Event } from "@/app/schemas/event";
+import type { CreatePlayer, Player } from "@/app/schemas/player";
 
-export async function getPlayers(eventId: string): Promise<GetPlayersResponse> {
+export async function getPlayers(eventId: string): Promise<Player[]> {
   const res = await fetch(
     `${process.env.BACKEND_API_URL}/v1/events/${eventId}/players?limit=100&offset=0`,
     { method: "GET" },
@@ -19,9 +12,7 @@ export async function getPlayers(eventId: string): Promise<GetPlayersResponse> {
   return res.json();
 }
 
-export async function getEvent(
-  eventId: string,
-): Promise<{ status: string; data: Event }> {
+export async function getEvent(eventId: string): Promise<Event> {
   const res = await fetch(
     `${process.env.BACKEND_API_URL}/v1/events/${eventId}`,
     {

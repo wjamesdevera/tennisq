@@ -18,5 +18,7 @@ class EventCreate(EventBase):
 class EventPublic(EventBase):
     id: UUID
     name: str
+    description: str
+    date: datetime
     created_at: datetime
     updated_at: datetime

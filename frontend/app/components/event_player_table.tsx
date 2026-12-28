@@ -11,6 +11,7 @@ import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
+import { PlayerTableRow } from "../schemas/player";
 
 // TODO: Add a handler for empty rows to avoid layout jump when reaching the last page with empty rows.
 // TODO: Add a handler for when the table is empty to display a message like "No players found" or "No data available".
@@ -35,7 +36,7 @@ function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
 
 type Order = "asc" | "desc";
 
-function getComparator<Key extends keyof any>(
+function getComparator<Key extends PropertyKey>(
   order: Order,
   orderBy: Key,
 ): (
@@ -62,34 +63,16 @@ const headCells: readonly HeadCell[] = [
     label: "Player Name",
   },
   {
-    id: "rank",
-    numeric: true,
-    disablePadding: false,
-    label: "Rank",
-  },
-  {
-    id: "gamesWon",
+    id: "matchesWon",
     numeric: true,
     disablePadding: false,
     label: "Games Won",
   },
   {
-    id: "gamesLost",
+    id: "matchesLost",
     numeric: true,
     disablePadding: false,
     label: "Games Lost",
-  },
-  {
-    id: "setsWon",
-    numeric: true,
-    disablePadding: false,
-    label: "Sets Won",
-  },
-  {
-    id: "setsLost",
-    numeric: true,
-    disablePadding: false,
-    label: "Sets Lost",
   },
   {
     id: "matchesPlayed",
@@ -202,7 +185,7 @@ export default function EventPlayerTable({ rows }: EventPlayerTableProps) {
       [...rows]
         .sort(getComparator(order, orderBy))
         .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-    [order, orderBy, page, rowsPerPage],
+    [order, orderBy, page, rows, rowsPerPage],
   );
 
   return (
@@ -240,11 +223,8 @@ export default function EventPlayerTable({ rows }: EventPlayerTableProps) {
                     <TableCell component="th" id={labelId} scope="row">
                       {row.name}
                     </TableCell>
-                    <TableCell align="right">{row.rank}</TableCell>
-                    <TableCell align="right">{row.gamesWon}</TableCell>
-                    <TableCell align="right">{row.gamesLost}</TableCell>
-                    <TableCell align="right">{row.setsWon}</TableCell>
-                    <TableCell align="right">{row.setsLost}</TableCell>
+                    <TableCell align="right">{row.matchesWon}</TableCell>
+                    <TableCell align="right">{row.matchesLost}</TableCell>
                     <TableCell align="right">{row.matchesPlayed}</TableCell>
                   </TableRow>
                 );

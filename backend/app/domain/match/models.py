@@ -21,6 +21,43 @@ team_player = Table(
 )
 
 
+class MatchCategory(StrEnum):
+    MENS_SINGLES = "mens_singles"
+    MENS_DOUBLES = "mens_doubles"
+    WOMENS_SINGLES = "womens_singles"
+    WOMENS_DOUBLES = "womens_doubles"
+    MIXED_DOUBLES = "mixed_doubles"
+
+    @property
+    def label(self) -> str:
+        """Human-readable display name"""
+        return {
+            self.MENS_SINGLES: "Men's Singles",
+            self.MENS_DOUBLES: "Men's Doubles",
+            self.WOMENS_SINGLES: "Women's Singles",
+            self.WOMENS_DOUBLES: "Women's Doubles",
+            self.MIXED_DOUBLES: "Mixed Doubles",
+        }[self]
+
+    @property
+    def is_doubles(self) -> bool:
+        return self in (self.MENS_DOUBLES, self.WOMENS_DOUBLES, self.MIXED_DOUBLES)
+
+    @property
+    def is_singles(self) -> bool:
+        return self in (self.MENS_DOUBLES, self.WOMENS_DOUBLES)
+
+    @property
+    def players_per_team(self) -> int:
+        return 2 if self.is_doubles else 1
+
+    @property
+    def gender_divisions(self) -> str:
+        if self is self.MIXED_DOUBLES:
+            return "mixed"
+        return "men" if self.value.startswith("mens_") else "women"
+
+
 class MatchStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"

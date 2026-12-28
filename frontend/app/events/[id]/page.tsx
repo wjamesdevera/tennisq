@@ -11,29 +11,20 @@ export default async function EventPage({
   const { id } = await params;
   const playerData = await getPlayers(id).catch(() => notFound());
   const eventData = await getEvent(id).catch(() => notFound());
-  const players = playerData["data"]["players"].map((player) => ({
+  const players = playerData.map((player) => ({
     id: player.id,
     name: player.name,
-    rank: player.rank,
-    gamesWon: player.gamesWon,
-    gamesLost: player.gamesLost,
-    setsWon: player.setsWon,
-    setsLost: player.setsLost,
+    matchesWon: player.matchesWon,
+    matchesLost: player.matchesLost,
     matchesPlayed: player.matchesPlayed,
   }));
-
-  const openAddPlayerForm = () => {
-    console.log("Add Player button clicked");
-  };
 
   return (
     <>
       <main className="flex min-h-screen flex-col items-center justify-between p-24">
         <div className="max-w-5xl w-full flex flex-col items-center justify-between font-mono text-sm lg:flex mb-2">
-          <h2 className="font-bold text-xl">Event: {eventData.data.name}</h2>
-          <p>
-            Event Date: {new Date(eventData.data.date).toLocaleDateString()}
-          </p>
+          <h2 className="font-bold text-xl">Event: {eventData.name}</h2>
+          <p>Event Date: {new Date(eventData.date).toLocaleDateString()}</p>
         </div>
         <div className="rounded-lg border border-gray-100 p-4 max-w-5xl w-full flex flex-col items-center justify-between font-mono text-sm lg:flex mb-4">
           <h3 className="font-bold text-lg">Next Match Up</h3>
