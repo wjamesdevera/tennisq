@@ -48,6 +48,28 @@ class MatchService:
 
         return match
 
+    def generate_match_up(self, event_id: UUID):
+        self._validate_event(event_id)
+
+        event_service = EventService(self.session)
+        players = event_service.get_candidate_player(event_id)
+
+        team_a = []
+        team_b = []
+
+        # move them to two teams
+        for i, p in enumerate(players):
+            if i % 2 == 0:
+                team_a.append(p)
+            else:
+                team_b.append(p)
+
+        return {
+            "team_a": team_a,
+            "team_b": team_b
+        }
+
+
     def _validate_event(self, event_id: UUID) -> None:
         event_service = EventService(self.session)
         event_service.get(event_id)
@@ -59,7 +81,10 @@ class MatchService:
         event_service.ensure_players_in_event(event_id, player_ids)
 
 
+
+
 class TeamService:
+
     def __init__(self, session: Session):
         self.session = session
         self.repo = TeamRepository(session)

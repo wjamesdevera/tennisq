@@ -2,13 +2,13 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import ResourceNotFoundError
+from app.core.errors import ResourceNotFoundError, BusinessRuleViolationError
 from app.domain.events.models import Event
 from app.domain.events.schemas import EventCreate
 from app.domain.players.models import Player
+from app.domain.players.schemas import PlayerPublic
 
 from .repository import EventRepository
-
 
 class EventService:
     def __init__(self, session: Session):
@@ -40,11 +40,23 @@ class EventService:
         return event
 
     def get_players(self, id: UUID, limit: int = 10, offset: int = 0):
-        players = self.repo.get_players(id, limit, offset)
-        return players.all()
+        rows = self.repo.get_players(id, limit, offset)
+        players = []
+        for player, player_rank in rows:
+            player.rank = player_rank  # temporary attribute, not saved to the database
+            players.append(player)
+        return players
 
     def ensure_players_in_event(self, id: UUID, players: list[UUID]) -> None:
         existing_ids = self.repo.fetch_player_ids(id, players)
         missing_ids = set(players) - set(existing_ids)
         if len(missing_ids) != 0:
             raise ResourceNotFoundError(f"Player ids: {missing_ids} not found in Event: {id}")
+
+
+    def get_candidate_player(self, id: UUID) -> list[PlayerPublic]:
+        players = self.repo.find_match_up_candidates(id)
+        if len(players) != 4:
+            raise BusinessRuleViolationError("Not enough players")
+
+        return [PlayerPublic.model_validate(p) for p in players]

@@ -24,4 +24,6 @@ def create_match(event_id: UUID, data: MatchIn, match_service: MatchServiceDep):
     return {"event_id": event_id, "match": match}
 
 
-# TODO: Insert a new match
+@router.get("/generate")    
+def generate_match_up(event_id: UUID, service: MatchServiceDep):
+    return service.generate_match_up(event_id)

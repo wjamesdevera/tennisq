@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.dependencies import SessionDep
 from app.domain.events.router import ServiceDep as EventServiceDep
-from app.domain.players.schemas import PlayerCreate, PlayerPublic
+from app.domain.players.schemas import PlayerCreate, PlayerPublic, PlayerPublicList
 from app.domain.players.service import PlayerService
 
 router = APIRouter(prefix="/events/{event_id}/players", tags=["Players"])
@@ -28,7 +28,7 @@ def add_player_to_event(
     return player
 
 
-@router.get("", response_model=list[PlayerPublic])
+@router.get("", response_model=list[PlayerPublicList])
 def get(event_id: UUID, event_service: EventServiceDep, limit: int, offset: int):
     players = event_service.get_players(event_id, limit, offset)
     return players
