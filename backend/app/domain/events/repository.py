@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ScalarResult, func, select
+from sqlalchemy import ScalarResult, distinct, func, select
 
 from app.api.dependencies import SessionDep
 from app.domain.events.models import Event, event_player
@@ -31,11 +31,8 @@ class EventRepository:
         )
         return self.session.scalars(stmt)
 
-
-def get_event_player(db: SessionDep, *, event_id: uuid.UUID, player_id: uuid.UUID) -> Player | None:
-    stmt = (
-        select(Player)
-        .join(event_player, event_player.c.player_id == Player.id)
-        .where(Player.id == player_id and event_player.c.event_id == event_id)
-    )
-    return db.scalars(stmt).first()
+    def fetch_player_ids(self, id: uuid.UUID, player_ids: list[uuid.UUID]):
+        stmt = select(distinct(event_player.c.player_id)).where(
+            event_player.c.event_id == id, event_player.c.player_id.in_(player_ids)
+        )
+        return self.session.scalars(stmt)

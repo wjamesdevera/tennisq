@@ -43,10 +43,8 @@ class EventService:
         players = self.repo.get_players(id, limit, offset)
         return players.all()
 
-
-# def add_player_to_event(db: SessionDep, *, event_id: UUID, player: Player):
-#     event = get_event(db, event_id=event_id)
-#     event.players.append(player)
-#     db.commit()
-#     db.refresh(event)
-#     return event
+    def ensure_players_in_event(self, id: UUID, players: list[UUID]) -> None:
+        existing_ids = self.repo.fetch_player_ids(id, players)
+        missing_ids = set(players) - set(existing_ids)
+        if len(missing_ids) != 0:
+            raise ResourceNotFoundError(f"Player ids: {missing_ids} not found in Event: {id}")
