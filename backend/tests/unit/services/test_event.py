@@ -2,7 +2,7 @@ import datetime as dt
 from sqlalchemy.orm import Session
 from app.domain.events.service import EventService
 from app.domain.events.schemas import EventCreate
-from app.core.errors import BusinessRuleViolationError
+from app.core.errors import BusinessRuleViolationError, ResourceNotFoundError
 from zoneinfo import ZoneInfo
 import pytest
 import time_machine
@@ -41,3 +41,25 @@ def test_yesterday_date_raises_error(service):
     with pytest.raises(BusinessRuleViolationError):
         event = service.create(data)
 
+
+@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+def test_get_a_valid_event_returns_an_event(service):
+    data = EventCreate(
+        name="TZ",
+        description="d",
+        date=dt.date(2027, 1, 1)
+        )
+    created_event = service.create(data)
+
+    fetch_event = service.get(created_event.id)
+
+    assert fetch_event.id == created_event.id
+    assert fetch_event.name == "TZ"
+    assert fetch_event.description == "d"
+    assert fetch_event.date == dt.date(2027, 1, 1)
+
+
+@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+def test_get_a_non_existing_event_raises_error(service):
+    with pytest.raises(ResourceNotFoundError):
+        service.get("54224c6b-cf24-4a1c-b2a6-4e9fd51c5060")
