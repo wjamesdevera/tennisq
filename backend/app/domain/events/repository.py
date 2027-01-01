@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import ScalarResult, Sequence, Tuple, distinct, func, select
+from sqlalchemy import distinct, func, select
 
 from app.api.dependencies import SessionDep
 from app.domain.events.models import Event, event_player
@@ -32,7 +32,6 @@ class EventRepository:
         rows = self.session.execute(stmt).all()
         return [(player, player_rank) for player, player_rank in rows]
 
-
     def fetch_player_ids(self, id: uuid.UUID, player_ids: list[uuid.UUID]):
         stmt = select(distinct(event_player.c.player_id)).where(
             event_player.c.event_id == id, event_player.c.player_id.in_(player_ids)
@@ -50,6 +49,3 @@ class EventRepository:
         )
 
         return self.session.scalars(stmt).all()
-        
-
-

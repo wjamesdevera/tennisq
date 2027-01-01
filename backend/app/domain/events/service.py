@@ -2,13 +2,14 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import ResourceNotFoundError, BusinessRuleViolationError
+from app.core.errors import BusinessRuleViolationError, ResourceNotFoundError
 from app.domain.events.models import Event
 from app.domain.events.schemas import EventCreate
 from app.domain.players.models import Player
 from app.domain.players.schemas import PlayerPublic
 
 from .repository import EventRepository
+
 
 class EventService:
     def __init__(self, session: Session):
@@ -52,7 +53,6 @@ class EventService:
         missing_ids = set(players) - set(existing_ids)
         if len(missing_ids) != 0:
             raise ResourceNotFoundError(f"Player ids: {missing_ids} not found in Event: {id}")
-
 
     def get_candidate_player(self, id: UUID) -> list[PlayerPublic]:
         players = self.repo.find_match_up_candidates(id)

@@ -64,11 +64,7 @@ class MatchService:
             else:
                 team_b.append(p)
 
-        return {
-            "team_a": team_a,
-            "team_b": team_b
-        }
-
+        return {"team_a": team_a, "team_b": team_b}
 
     def _validate_event(self, event_id: UUID) -> None:
         event_service = EventService(self.session)
@@ -81,10 +77,7 @@ class MatchService:
         event_service.ensure_players_in_event(event_id, player_ids)
 
 
-
-
 class TeamService:
-
     def __init__(self, session: Session):
         self.session = session
         self.repo = TeamRepository(session)

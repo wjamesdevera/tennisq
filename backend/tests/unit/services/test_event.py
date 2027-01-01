@@ -2,6 +2,7 @@ import datetime as dt
 from sqlalchemy.orm import Session
 from app.domain.events.service import EventService
 from app.domain.events.schemas import EventCreate
+from app.domain.events.models import Event
 from app.core.errors import BusinessRuleViolationError, ResourceNotFoundError
 from zoneinfo import ZoneInfo
 import pytest
@@ -14,6 +15,17 @@ asia_singapore_tz = ZoneInfo("Asia/Singapore")
 @pytest.fixture(name="service")
 def event_service_fixture(session: Session):
     return EventService(session)
+
+
+@pytest.fixture(name="event")
+@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+def event_fixture(session: Session):
+    event = Event(name="test event", description="test description", date=dt.date(2027, 1, 1))
+    session.add(event)
+    session.flush()
+    session.commit()
+    return event
+
 
 @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
 def test_create_event(service):
@@ -43,23 +55,16 @@ def test_yesterday_date_raises_error(service):
 
 
 @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
-def test_get_a_valid_event_returns_an_event(service):
-    data = EventCreate(
-        name="TZ",
-        description="d",
-        date=dt.date(2027, 1, 1)
-        )
-    created_event = service.create(data)
+def test_get_a_valid_event_returns_an_event(service, event):
+    fetch_event = service.get(event.id)
 
-    fetch_event = service.get(created_event.id)
-
-    assert fetch_event.id == created_event.id
-    assert fetch_event.name == "TZ"
-    assert fetch_event.description == "d"
+    assert fetch_event.id == event.id
+    assert fetch_event.name == event.name
+    assert fetch_event.description == event.description
     assert fetch_event.date == dt.date(2027, 1, 1)
 
 
-@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
 def test_get_a_non_existing_event_raises_error(service):
     with pytest.raises(ResourceNotFoundError):
         service.get("54224c6b-cf24-4a1c-b2a6-4e9fd51c5060")
+
