@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.domain.events.service import EventService
 from app.domain.events.schemas import EventCreate
 from app.domain.events.models import Event
+from app.domain.players.models import Player
 from app.core.errors import BusinessRuleViolationError, ResourceNotFoundError
 from zoneinfo import ZoneInfo
 import pytest
@@ -68,3 +69,23 @@ def test_get_a_non_existing_event_raises_error(service):
     with pytest.raises(ResourceNotFoundError):
         service.get("54224c6b-cf24-4a1c-b2a6-4e9fd51c5060")
 
+
+@pytest.fixture(name="player")
+def player_fixture(session: Session):
+    player = Player(name="test player")
+    session.add(player)
+    session.flush()
+    session.commit()
+    return player
+
+
+def test_adding_a_player(service, event, player):
+    event = service.add_player(event.id, player)
+
+    assert event.players
+    assert len(event.players) != 0
+
+
+def test_adding_a_player_to_non_existing_event(service, player):
+    with pytest.raises(ResourceNotFoundError):
+        service.add_player("54224c6b-cf24-4a1c-b2a6-4e9fd51c5060", player)
