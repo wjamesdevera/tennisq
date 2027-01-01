@@ -6,7 +6,7 @@ from app.core.errors import BusinessRuleViolationError, ResourceNotFoundError
 from app.domain.events.models import Event
 from app.domain.events.schemas import EventCreate
 from app.domain.players.models import Player
-from app.domain.players.schemas import PlayerPublic
+from app.domain.players.schemas import PlayerPublic, PlayerPublicList
 
 from .repository import EventRepository
 
@@ -40,7 +40,7 @@ class EventService:
         self.session.commit()
         return event
 
-    def get_players(self, id: UUID, limit: int = 10, offset: int = 0):
+    def get_players(self, id: UUID, limit: int = 10, offset: int = 0) -> list[PlayerPublicList]:
         rows = self.repo.get_players(id, limit, offset)
         players = []
         for player, player_rank in rows:
@@ -48,11 +48,12 @@ class EventService:
             players.append(player)
         return players
 
-    def ensure_players_in_event(self, id: UUID, players: list[UUID]) -> None:
+    def ensure_players_in_event(self, id: UUID, players: list[UUID]) -> list[UUID]:
         existing_ids = self.repo.fetch_player_ids(id, players)
         missing_ids = set(players) - set(existing_ids)
         if len(missing_ids) != 0:
             raise ResourceNotFoundError(f"Player ids: {missing_ids} not found in Event: {id}")
+        return existing_ids
 
     def get_candidate_player(self, id: UUID) -> list[PlayerPublic]:
         players = self.repo.find_match_up_candidates(id)
