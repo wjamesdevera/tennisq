@@ -56,7 +56,9 @@ class EventService:
         return event
 
     def get_players(self, id: UUID, limit: int = 10, offset: int = 0) -> list[PlayerPublicList]:
-        rows = self.repo.get_players(id, limit, offset)
+        event = self.get(id)
+
+        rows = self.repo.get_players(event.id, limit, offset)
         players = []
         for player, player_rank in rows:
             player.rank = player_rank  # temporary attribute, not saved to the database
