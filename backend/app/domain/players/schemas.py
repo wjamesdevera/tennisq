@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -18,6 +18,11 @@ class PlayerPublic(PlayerBase):
     matches_played: int
     created_at: datetime
     updated_at: datetime
+
+    @field_validator(field="name", mode="after")
+    @classmethod
+    def title_case(cls, value: str) -> str:
+        return value.title()
 
 
 class PlayerPublicList(PlayerPublic):
