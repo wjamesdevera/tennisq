@@ -58,6 +58,19 @@ class TestCreate:
         with pytest.raises(BusinessRuleViolationError):
             event = service.create(data)
 
+    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
+    def test_50_days_ahead_raises_error(self, service):
+        date_today = dt.date.today()
+        date_before = date_today - dt.timedelta(days=50)
+        data = EventCreate(
+            name="Test Event",
+            description="Test Event Description",
+            date=date_before
+            )
+
+        with pytest.raises(BusinessRuleViolationError):
+            event = service.create(data)
+
 
 class TestGet:
     @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
