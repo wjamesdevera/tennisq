@@ -7,9 +7,12 @@ from app.domain.events.models import Event
 from app.domain.events.schemas import EventCreate
 from app.domain.players.models import Player
 from app.domain.players.schemas import PlayerPublic, PlayerPublicList
+from app.domain.validators.date import is_within_next_days, is_not_past_date
 
 from .repository import EventRepository
 
+
+DATE_AHEAD_LIMIT = 30
 
 class EventService:
     def __init__(self, session: Session):
@@ -17,11 +20,23 @@ class EventService:
         self.repo = EventRepository(session)
 
     def create(self, data: EventCreate) -> Event:
-        event = Event(**data.model_dump())
 
-        self.repo.add(event)
-        self.session.commit()
-        self.session.refresh(event)
+        event_date = data.date.date()
+
+        if not is_not_past_date(event_date):
+            raise BusinessRuleViolationError("Date should not be a past date")
+
+        if not is_within_next_days(event_date, DATE_AHEAD_LIMIT):
+            raise BusinessRuleViolationError("Date should be within 30 days ahead")
+
+        try:
+            event = Event(**data.model_dump())
+
+            self.repo.add(event)
+            self.session.flush()
+            self.session.commit()
+        except Exception:
+            self.session.rollback()
 
         return event
 

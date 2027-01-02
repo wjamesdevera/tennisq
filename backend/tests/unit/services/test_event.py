@@ -12,7 +12,7 @@ import pytest
 import time_machine
 
 
-asia_singapore_tz = ZoneInfo("Asia/Manila")
+manila_tz = ZoneInfo("Asia/Manila")
 
 
 @pytest.fixture(name="service")
@@ -21,7 +21,7 @@ def event_service_fixture(session: Session):
 
 
 @pytest.fixture(name="event")
-@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
 def event_fixture(session: Session):
     event = Event(name="test event", description="test description", date=dt.date(2027, 1, 1))
     session.add(event)
@@ -32,7 +32,7 @@ def event_fixture(session: Session):
 
 class TestCreate:
 
-    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
     def test_create_event(self, service):
         data = EventCreate(
             name="TZ",
@@ -42,10 +42,10 @@ class TestCreate:
         event = service.create(data)
         assert event.name == "TZ"
         assert event.description == "d"
-        assert event.date == dt.date(2027, 1, 1)
+        assert event.date.date() == dt.date(2027, 1, 1)
 
 
-    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
     def test_yesterday_date_raises_error(self, service):
         date_today = dt.date.today()
         date_before = date_today - dt.timedelta(days=1)
@@ -60,7 +60,7 @@ class TestCreate:
 
 
 class TestGet:
-    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+    @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
     def test_get_a_valid_event_returns_an_event(self, service, event):
         fetch_event = service.get(event.id)
 
@@ -127,7 +127,7 @@ RANKED_ELOS = sorted(ELOS, reverse=True)
 SORTED_MATCHES_PLAYED = sorted(MATCHES_PLAYED)
 
 @pytest.fixture(name="event_with_players")
-@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
+@time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=manila_tz))
 def event_with_players_fixture(session: Session) -> Event:
     player_params = [
         {
