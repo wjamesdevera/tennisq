@@ -1,4 +1,4 @@
-from random import Random
+from random import Random, randint
 from uuid import uuid4
 import datetime as dt
 from sqlalchemy.orm import Session
@@ -104,19 +104,46 @@ def realistic_elos(count: int, seed: int = 42) -> list[int]:
     rng = Random(seed)
     return [min(2800, max(100, round(rng.gauss(1500, 250)))) for _ in range(count)]
 
+
+def realistic_matches_played(count: int, seed: int = 42) -> list[int]:
+    """Bell curve around 1500 5 (SD 250), kept within 1-10."""
+    rng = Random(seed)
+    return [min(10, max(1, round(rng.gauss(5, 2)))) for _ in range(count)]
+
+
+def associate_matches_played(match_count: list[int]) -> dict[str, int]:
+    """Randomly split a number of matches into wins and losses"""
+    wins = randint(0, match_count)
+    return {"win": wins, "lost": match_count - wins}
+
+
 ELOS = realistic_elos(PLAYER_COUNT)
+MATCHES_PLAYED = realistic_matches_played(PLAYER_COUNT)
+WIN_LOSS_RECORDS = [
+    associate_matches_played(match_count)
+    for match_count in MATCHES_PLAYED
+]
 RANKED_ELOS = sorted(ELOS, reverse=True)
+SORTED_MATCHES_PLAYED = sorted(MATCHES_PLAYED)
 
 @pytest.fixture(name="event_with_players")
 @time_machine.travel(dt.datetime(2027, 1, 1, 1, 24, tzinfo=asia_singapore_tz))
 def event_with_players_fixture(session: Session) -> Event:
+    player_params = [
+        {
+            "elo_rating": ELOS[i],
+            "matches_won": WIN_LOSS_RECORDS[i]["win"], 
+            "matches_lost": WIN_LOSS_RECORDS[i]["lost"]
+        }
+        for i in range(PLAYER_COUNT)
+    ]
     event = Event(
         name="test event",
         description="test description",
         date=dt.date(2027, 1, 1),
         players=[
-            Player(name=f"player_{i}", elo_rating=elo)
-            for i, elo in enumerate(ELOS, start=1)
+            Player(name=f"player_{i}", **player_param)
+            for i, player_param in enumerate(player_params, start=1)
         ],
     )
     session.add(event)  # cascades to the players
@@ -184,3 +211,20 @@ class TestEnsurePlayersInEvent:
 
         with pytest.raises(ResourceNotFoundError):
             service.ensure_players_in_event(event_with_players.id, player_ids)
+
+
+class TestGetCandidatePlayer:
+    def test_unknown_event_raise(self, service):
+        unknown_event_id = str(uuid4())
+
+        with pytest.raises(ResourceNotFoundError):
+            service.get_candidate_player(unknown_event_id)
+
+    def test_insufficient_players_raise(self, service, event):
+        with pytest.raises(BusinessRuleViolationError):
+            service.get_candidate_player(event.id)
+
+    def test_returns_sorted_matches_played(self, service, event_with_players):
+        candidate_players = service.get_candidate_player(event_with_players.id)
+
+        assert [cp.matches_played for cp in candidate_players] == SORTED_MATCHES_PLAYED[:4]
