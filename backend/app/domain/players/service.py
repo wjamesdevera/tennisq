@@ -10,7 +10,12 @@ class PlayerService:
         self.session = session
         self.repo = PlayerRepository(session)
 
+    def _normalize_name(self, name: str) -> str:
+        return name.strip().lower()
+
     def create(self, data: PlayerCreate):
+        data.name = self._normalize_name(data.name)
+
         player = Player(**data.model_dump())
         self.repo.add(player)
         self.session.commit()
