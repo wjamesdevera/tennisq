@@ -73,7 +73,9 @@ class EventService:
         return existing_ids
 
     def get_candidate_player(self, id: UUID) -> list[PlayerPublic]:
-        players = self.repo.find_match_up_candidates(id)
+        event = self.get(id)
+
+        players = self.repo.find_match_up_candidates(event.id)
         if len(players) != 4:
             raise BusinessRuleViolationError("Not enough players")
 
