@@ -12,7 +12,7 @@ import pytest
 import time_machine
 
 
-asia_singapore_tz = ZoneInfo("Asia/Singapore")
+asia_singapore_tz = ZoneInfo("Asia/Manila")
 
 
 @pytest.fixture(name="service")
