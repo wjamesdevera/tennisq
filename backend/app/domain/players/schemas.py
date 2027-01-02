@@ -19,7 +19,7 @@ class PlayerPublic(PlayerBase):
     created_at: datetime
     updated_at: datetime
 
-    @field_validator(field="name", mode="after")
+    @field_validator("name", mode="after")
     @classmethod
     def title_case(cls, value: str) -> str:
         return value.title()
