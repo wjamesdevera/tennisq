@@ -7,12 +7,12 @@ from app.domain.events.models import Event
 from app.domain.events.schemas import EventCreate
 from app.domain.players.models import Player
 from app.domain.players.schemas import PlayerPublic, PlayerPublicList
-from app.domain.validators.date import is_within_next_days, is_not_past_date
+from app.domain.validators.date import is_not_past_date, is_within_next_days
 
 from .repository import EventRepository
 
-
 DATE_AHEAD_LIMIT = 30
+
 
 class EventService:
     def __init__(self, session: Session):

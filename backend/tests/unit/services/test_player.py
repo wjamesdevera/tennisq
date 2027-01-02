@@ -9,9 +9,6 @@ def player_service_fixture(session: Session):
     return PlayerService(session)
 
 
-
-
-
 class TestCreate:
     def test_valid_name(self, service):
         data = PlayerCreate(
